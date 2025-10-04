@@ -15,7 +15,7 @@ A professional Python trading data collection system for Bybit exchange that fol
 ### Technical Specifications
 - **Official Bybit Python SDK v5** integration
 - **Object-Oriented Design** with clean architecture
-- **Design Patterns** implementation (Observer, Factory, Strategy, Singleton)
+- **Design Patterns** implementation (Observer, Factory, Strategy)
 - **Millisecond Precision** timestamps
 - **Comprehensive Logging** and error handling
 - **Thread-safe** data processing
@@ -41,10 +41,7 @@ Bybit-trading/
 │       ├── error_handler.py
 │       └── logger.py
 ├── data/                   # CSV output directory
-├── logs/                   # Log files
 ├── main.py                 # Main application entry point
-├── test_system.py          # Comprehensive test suite
-├── generate_sample_data.py # Sample data generator
 └── README.md
 ```
 
@@ -65,37 +62,22 @@ Bybit-trading/
    ```bash
    # Using Poetry (recommended)
    poetry install
-
-   # Or using pip
-   pip install -r requirements.txt
    ```
 
 3. **Create data directories:**
    ```bash
-   mkdir -p data logs
+   mkdir -p data 
    ```
 
 ## 🚀 Quick Start
 
-### 1. Run the Main Application
+### Run the Main Application
 ```bash
 # Using Poetry
 poetry run python main.py
 
 # Or directly
 python main.py
-```
-
-### 2. Run Tests
-```bash
-# Run comprehensive test suite
-python test_system.py
-```
-
-### 3. Generate Sample Data
-```bash
-# Generate sample data for testing
-python generate_sample_data.py
 ```
 
 ## 📊 Data Output
@@ -228,7 +210,7 @@ if prev_update_id and prev_update_id == update_id:
 
 **1. Сложность WebSocket протокола:**
 - **Проблема**: Неправильные topic форматы для spot trading
-- **Решение**: Использование прямых подписок вместо convenience методов
+- **Решение**: Использование прямых подписок вместо удобных методов
 ```python
 # Неправильно: self.ws.orderbook_stream()
 # Правильно: self.ws.subscribe(f"orderbook.25.{symbol}")
@@ -285,11 +267,6 @@ price_impact = large_orders.groupby('side')['price_change'].mean()
 - **Collector instantiation** with proper configuration
 - **Writer factory** for different output formats
 
-#### 4. Singleton Pattern
-- **Configuration management** (Settings class)
-- **Global error handler** instance
-- **Centralized logging** configuration
-
 ### Core Classes
 
 #### DataCollector (Abstract Base Class)
@@ -325,30 +302,15 @@ class WebSocketManager:
 
 Configuration is managed through the `Settings` class with environment variable support:
 
-```python
-# config/settings.py
-SYMBOLS = ["ETHUSDT", "SOLUSDT"]
-CATEGORY = "spot"
-REST_BASE_URL = "https://api.bybit.com"
-WEBSOCKET_URL = "wss://stream.bybit.com/v5/public/spot"
-
-# Rate limiting
-RATE_LIMIT_REQUESTS = 50
-RATE_LIMIT_PERIOD = 10  # seconds
-
-# Data collection settings
-ORDERBOOK_DEPTH = 50
-HISTORICAL_CANDLES_LIMIT = 240
-RECENT_TRADES_LIMIT = 500
-```
-
 ### Environment Variables
 Create a `.env` file to override default settings:
 ```env
-SYMBOLS=ETHUSDT,SOLUSDT
-LOG_LEVEL=INFO
+BASE_URL=https://api.bybit.com
+WEBSOCKET_URL=wss://stream.bybit.com/v5/public/spot
+WEBSOCKET_RECONNECT_ATTEMPTS=5
+WEBSOCKET_RECONNECT_DELAYS=1.0
+WEBSOCKET_PING_INTERVAL=20
 DATA_DIRECTORY=data
-LARGE_ORDER_THRESHOLD=1000.0
 ```
 
 ## 🔧 Error Handling & Logging
@@ -392,35 +354,6 @@ LARGE_ORDER_THRESHOLD=1000.0
 - **Statistical analysis** of market behavior
 - **Data quality monitoring**
 
-## 🧪 Testing
-
-### Test Suite
-The comprehensive test suite covers:
-- **Historical data collection**
-- **Order book management**
-- **CSV data writing**
-- **Data synchronization**
-- **Error handling**
-
-### Running Tests
-```bash
-# Run all tests
-python test_system.py
-
-# Expected output:
-# ✅ Historical Data Collection Test PASSED
-# ✅ Order Book Management Test PASSED
-# ✅ CSV Data Writing Test PASSED
-# ✅ Data Synchronization Test PASSED
-# ✅ Error Handling Test PASSED
-```
-
-### Sample Data Generation
-Generate realistic sample data for testing:
-```bash
-python generate_sample_data.py
-```
-
 ## 🚀 Performance
 
 ### Optimizations
@@ -463,84 +396,5 @@ python generate_sample_data.py
 - **Error handling** with graceful degradation
 - **Documentation** for all public methods
 - **Testing** with realistic scenarios
-
-## 🤝 Contributing
-
-### Development Setup
-1. Fork the repository
-2. Create a feature branch
-3. Install development dependencies:
-   ```bash
-   poetry install --with dev
-   ```
-4. Run tests and linting:
-   ```bash
-   poetry run ruff check .
-   poetry run mypy src/
-   poetry run python test_system.py
-   ```
-
-### Code Style
-- **Black** for code formatting
-- **Ruff** for linting
-- **MyPy** for type checking
-- **Pydantic** for data validation
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-### Common Issues
-
-#### WebSocket Connection Issues
-```bash
-# Check network connectivity
-ping api.bybit.com
-
-# Verify firewall settings
-# Ensure port 443 is open for HTTPS/WSS
-```
-
-#### Rate Limiting
-```bash
-# Adjust rate limiting settings in config
-RATE_LIMIT_REQUESTS = 30  # Reduce from 50
-RATE_LIMIT_PERIOD = 10    # Keep at 10 seconds
-```
-
-#### Data Directory Permissions
-```bash
-# Ensure write permissions
-chmod 755 data/
-chmod 755 logs/
-```
-
-### Getting Help
-- **Check logs** in the `logs/` directory
-- **Run tests** to verify system functionality
-- **Review configuration** in `src/config/settings.py`
-- **Check Bybit API status** at https://status.bybit.com/
-
-## 🎯 Future Enhancements
-
-### Planned Features
-- **Database integration** (PostgreSQL, InfluxDB)
-- **Real-time alerts** and notifications
-- **Advanced analytics** and machine learning
-- **Web dashboard** for monitoring
-- **Additional exchanges** support
-- **Backtesting framework**
-
-### Performance Improvements
-- **Async/await** support for better concurrency
-- **Data compression** for storage optimization
-- **Caching layer** for frequently accessed data
-- **Load balancing** for multiple API endpoints
-
----
-
-**Built with ❤️ for the trading community**
 
 *This system is designed for educational and research purposes. Please ensure compliance with Bybit's terms of service and applicable regulations.*
